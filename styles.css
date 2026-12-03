@@ -30,15 +30,41 @@
 .ow-block:hover { opacity: .8; }
 .ow-block.is-active:hover { opacity: 1; }
 .ow-block-grid { position: relative; width: 100%; height: 100%; border-radius: inherit; background: transparent; isolation: isolate; }
-.ow-card { position: absolute; left: var(--ow-cell-x); top: var(--ow-cell-y); width: 25%; height: 25%; min-width: 0; min-height: 0; z-index: 2; border-radius: var(--radius-s, 5px); background: var(--ow-card-bg); color: var(--ow-card-text); transition: transform 180ms, filter 180ms, box-shadow 180ms; }
-.ow-direction { font-weight: 600; }
+.ow-card { --ow-card-actions-top: 2px; --ow-card-icon-height: 22px; --ow-card-actions-height: var(--ow-card-icon-height); position: absolute; left: var(--ow-cell-x); top: var(--ow-cell-y); width: 25%; height: 25%; min-width: 0; min-height: 0; z-index: 2; border-radius: var(--radius-s, 5px); background: var(--ow-card-bg); color: var(--ow-card-text); transition: transform 180ms, filter 180ms, box-shadow 180ms; }
+.ow-direction { font-weight: 600; --ow-step-dot-size: clamp(4px, 1.4cqw, 8px); }
 .ow-goal { font-weight: 700; }
-.ow-view button.ow-cell { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; padding: 1.49cqw; border: none; border-radius: inherit; box-shadow: none; background: transparent; color: inherit; font: inherit; font-size: 2.42cqw; line-height: 1.35; white-space: pre-wrap; cursor: pointer; }
-.ow-cell-text { display: block; max-height: 100%; width: 100%; overflow: auto; overflow-wrap: anywhere; text-align: center; }
+.ow-view button.ow-cell {
+  --ow-cell-inset-top: 1.49cqw;
+  --ow-cell-inset-bottom: 1.49cqw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(var(--ow-cell-inset-top), 1fr) minmax(0, max-content) minmax(var(--ow-cell-inset-bottom), 1fr);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0 1.49cqw;
+  border: none;
+  border-radius: inherit;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 2.42cqw;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+.ow-view .ow-block.is-active button.ow-cell { --ow-cell-inset-top: calc(1.49cqw + var(--ow-card-actions-top) + var(--ow-card-actions-height)); }
+.ow-view .ow-direction button.ow-cell { --ow-cell-inset-bottom: calc(2.09cqw + var(--ow-step-dot-size)); }
+.ow-step-status { position: absolute; inset-inline: 0; bottom: 1.49cqw; display: flex; justify-content: center; gap: .6cqw; pointer-events: none; }
+.ow-step-dot { box-sizing: border-box; flex: 0 0 var(--ow-step-dot-size); height: var(--ow-step-dot-size); border: 1px solid var(--ow-card-text); border-radius: 50%; background: #999; }
+.ow-step-dot[data-state="pending"] { background: #fff; }
+.ow-step-dot[data-state="confirmed"] { background: #35bd68; }
+.ow-cell-text { grid-row: 2; overflow: auto; overflow-wrap: anywhere; text-align: center; }
 .ow-cell.is-empty { opacity: .65; }
 .ow-block.is-active .ow-card:hover { box-shadow: inset 0 0 0 1px var(--ow-card-muted); }
-.ow-card-actions { position: absolute; top: 2px; right: 2px; display: flex; gap: 1px; }
-.ow-view button.ow-icon-button { display: inline-flex; justify-content: center; align-items: center; flex: 0 0 24px; width: 24px; min-width: 24px; height: 24px; min-height: 24px; padding: 0; border: 0; border-radius: var(--radius-s, 5px); background: transparent; box-shadow: none; color: var(--ow-card-muted); cursor: pointer; }
+.ow-card-actions { position: absolute; top: var(--ow-card-actions-top); right: 2px; display: flex; gap: 1px; }
+.ow-view button.ow-icon-button { display: inline-flex; justify-content: center; align-items: center; flex: 0 0 18px; width: 18px; min-width: 18px; height: var(--ow-card-icon-height); min-height: var(--ow-card-icon-height); padding: 0; border: 0; border-radius: var(--radius-s, 5px); background: transparent; box-shadow: none; color: var(--ow-card-muted); cursor: pointer; }
 .ow-icon-button svg { width: 13px; height: 13px; stroke-width: 2; pointer-events: none; }
 .ow-view button.ow-icon-button:hover { background: var(--background-modifier-hover); color: var(--ow-card-text); }
 .ow-view button.ow-check, .ow-view button.ow-check:hover { color: #000; }
@@ -90,13 +116,13 @@
 .ow-route-link.is-complete, .ow-route-arrow.is-complete { color: #35bd68; }
 .ow-view button.ow-icon-button:disabled { opacity: .25; cursor: not-allowed; }
 .ow-card-actions { flex-wrap: nowrap; justify-content: flex-end; max-width: 100%; }
-.ow-view button.ow-icon-button { flex-basis: 18px; width: 18px; min-width: 18px; height: 22px; min-height: 22px; }
 .ow-icon-button svg { width: 12px; height: 12px; }
 @media (pointer: coarse) {
+  .ow-center .ow-card { --ow-card-actions-height: 44px; }
   .ow-view .ow-center button.ow-open-archive, .ow-archive-modal .ow-archive-source-row button.ow-archive-delete {
     flex-basis: 44px;
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--ow-card-actions-height, 44px);
   }
 }
 

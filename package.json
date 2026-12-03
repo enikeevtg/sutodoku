@@ -1,6 +1,6 @@
 {
   "name": "sutodoku",
-  "version": "1.5.4",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
     "build": "tsc --noEmit && node esbuild.config.mjs",

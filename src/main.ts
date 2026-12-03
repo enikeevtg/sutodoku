@@ -1,5 +1,5 @@
 import {FileView, Modal, Notice, Plugin, Scope, TFile, WorkspaceLeaf, addIcon, normalizePath, setIcon} from 'obsidian';
-import {areaDone, canComplete, canUncomplete, toggleStep, insertionPosition, removeStep, sortedArchive, sortedPlanArchive, deleteArchivedTask, setTaskText, setAreaTitle, setGoalText, CardColor, createPlan, parsePlan, Plan, positions, progress, moveCards, syncCompletion, toMarkdown} from './model';
+import {areaDone, canComplete, canUncomplete, toggleStep, insertionPosition, removeStep, sortedArchive, sortedPlanArchive, deleteArchivedTask, setTaskText, setAreaTitle, setGoalText, CardColor, createPlan, parsePlan, Plan, positions, clockwisePositions, progress, moveCards, syncCompletion, toMarkdown} from './model';
 import {displayedCardColor, ColorTarget, colorFromHex, colorHex, colorStyles, defaultColor, setCardColor, storedColor} from './colors';
 import {routePoints, stepRoute} from './route';
 import {nearestInsertionGap} from './reorder';
@@ -450,6 +450,10 @@ class MandalaView extends FileView {
       this.iconButton(actions, 'archive', 'Open plan archive', 'ow-open-archive', () => this.openArchive());
     } else {
       this.iconButton(actions, 'archive', `Open archive for ${options.text || options.placeholder}`, 'ow-open-archive', () => this.openArchive(target.area));
+      const stepStatus = card.createDiv({cls:'ow-step-status', attr:{role:'img'}});
+      for (const position of clockwisePositions) {
+        stepStatus.createSpan({cls:'ow-step-dot', attr:{'data-step-index':String(positions.indexOf(position))}});
+      }
     }
     if (options.completion) {
       const completion = options.completion;
@@ -468,6 +472,17 @@ class MandalaView extends FileView {
       const target = this.colorTarget(card);
       const done = target.kind === 'task' ? this.plan.areas[target.area].tasks[target.task].done : target.kind === 'area' ? areaDone(this.plan.areas[target.area]) : false;
       card.toggleClass('is-done', done);
+      if (target.kind === 'area') {
+        const area = this.plan.areas[target.area];
+        const stepStatus = card.querySelector<HTMLElement>('.ow-step-status')!;
+        const states = Array.from(stepStatus.querySelectorAll<HTMLElement>('.ow-step-dot'), dot => {
+          const task = area.tasks[Number(dot.dataset.stepIndex)];
+          const state = !task.text.trim() ? 'empty' : task.done ? 'confirmed' : 'pending';
+          dot.dataset.state = state;
+          return state;
+        });
+        stepStatus.setAttribute('aria-label', `Steps clockwise from top left: ${states.join(', ')}`);
+      }
       const check = card.querySelector<HTMLButtonElement>('.ow-check');
       check?.setAttribute('aria-pressed', String(done));
       if (check && target.kind === 'task') {
