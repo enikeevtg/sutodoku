@@ -37,6 +37,8 @@
   --ow-cell-inset-top: 1.49cqw;
   --ow-cell-inset-bottom: 1.49cqw;
   display: grid;
+  /* Obsidian centers button children, which lets long labels overflow their row. */
+  place-items: stretch;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(var(--ow-cell-inset-top), 1fr) minmax(0, max-content) minmax(var(--ow-cell-inset-bottom), 1fr);
   width: 100%;
